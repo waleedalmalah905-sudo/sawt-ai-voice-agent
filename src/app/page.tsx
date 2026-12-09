@@ -31,6 +31,9 @@ export default function Home() {
             <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 to-indigo-600 shadow-glow"><AudioLines size={23} /></div>
             <div><div className="text-xl font-black tracking-wide">SAWT<span className="text-violet-300">.</span></div><div className="text-[10px] tracking-[.24em] text-slate-500">VOICE INTELLIGENCE</div></div>
           </div>
+          <a href="/call" className="mb-4 block rounded-xl bg-emerald-500 px-3 py-2 text-center text-xs font-bold text-zinc-950">
+  مكالمة صوتية
+</a>
           <p className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-slate-600">القائمة الرئيسية</p>
           <nav className="space-y-1">
             {navigation.map(({ label, icon: Icon, active }) => (
