@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String      @id @default(cuid())
+  name      String
+  slug      String      @unique
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  assistants Assistant[]
+  customers Customer[]
+  calls     Call[]
+}
+
+model Assistant {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  name         String
+  businessName String?
+  language     String    @default("ar")
+  dialect      String    @default("jo")
+  instructions String    @default("")
+  isActive     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  calls        Call[]
+  @@index([workspaceId])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String?
+  phone       String
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  calls       Call[]
+  @@unique([workspaceId, phone])
+  @@index([workspaceId])
+}
+
+model Call {
+  id          String    @id @default(cuid())
+  workspaceId String
+  assistantId String?
+  customerId  String?
+  providerId  String?   @unique
+  direction   String    @default("inbound")
+  status      String    @default("queued")
+  summary     String?
+  startedAt   DateTime?
+  endedAt     DateTime?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assistant   Assistant? @relation(fields: [assistantId], references: [id], onDelete: SetNull)
+  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  @@index([workspaceId, createdAt])
+}
+
+model Appointment {
+  id          String   @id @default(cuid())
+  workspaceId String
+  customerId  String?
+  service     String
+  startsAt    DateTime
+  endsAt      DateTime?
+  status      String   @default("booked")
+  notes       String?
+  createdAt   DateTime @default(now())
+  @@index([workspaceId, startsAt])
+}
