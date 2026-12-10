@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, AudioLines, Bot, Building2, CheckCircle2, LoaderCircle, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, AudioLines, Bot, Building2, CheckCircle2, MessageCircle, Sparkles } from "lucide-react";
 
 type FormState = { name: string; businessName: string; dialect: string; personality: string; welcomeMessage: string; instructions: string };
 const initialForm: FormState = { name: "", businessName: "", dialect: "jo", personality: "ودود، لبق، واضح، ومباشر", welcomeMessage: "أهلاً وسهلاً فيك! كيف بقدر أساعدك اليوم؟", instructions: "" };
@@ -10,21 +10,20 @@ const inputClass = "w-full rounded-xl border border-white/10 bg-black/20 px-4 py
 
 export default function NewAssistantPage() {
   const [form, setForm] = useState<FormState>(initialForm);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState(false);
   function update<K extends keyof FormState>(key: K, value: FormState[K]) { setForm((current) => ({ ...current, [key]: value })); }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setLoading(true);
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
     try {
-      const response = await fetch("/api/assistants", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تعذر حفظ الموظف الصوتي");
+      localStorage.setItem("sawt-demo-assistant", JSON.stringify(form));
       setCreated(true);
-      window.setTimeout(() => window.location.assign("/assistants"), 900);
-    } catch (err) { setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع"); }
-    finally { setLoading(false); }
+      window.setTimeout(() => window.location.assign("/assistants"), 700);
+    } catch {
+      setError("تعذر حفظ الإعدادات على هذا الجهاز. تأكد من مساحة التخزين في المتصفح.");
+    }
   }
 
   return <main className="min-h-screen bg-[#090d18] px-5 py-10 text-white"><div className="mx-auto max-w-3xl">
@@ -42,8 +41,9 @@ export default function NewAssistantPage() {
         <label className="block"><span className="mb-2 block text-sm text-slate-300">معلومات وتعليمات إضافية <span className="text-slate-500">(اختياري)</span></span><textarea rows={4} maxLength={4000} value={form.instructions} onChange={(e) => update("instructions", e.target.value)} placeholder="اكتب الخدمات، أوقات الدوام، الأسعار، أو أي تعليمات لازم يعرفها الموظف..." className={inputClass}/><span className="mt-2 block text-xs text-slate-500">لا تضف معلومات غير مؤكدة؛ الموظف سيعتمد على ما تكتبه هنا.</span></label>
       </section>
       {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">{error}</div>}
-      {created && <div className="flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-200"><CheckCircle2 size={17}/> تم إنشاء الموظف بنجاح. بنحوّلك للقائمة...</div>}
-      <button disabled={loading || created} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-violet-500 to-indigo-500 px-5 py-3.5 text-sm font-bold shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">{loading ? <LoaderCircle size={17} className="animate-spin"/> : <AudioLines size={17}/>} {loading ? "جاري الحفظ..." : "إنشاء الموظف الصوتي"} <Sparkles size={15}/></button>
+      {created && <div className="flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-200"><CheckCircle2 size={17}/> تم حفظ الموظف على هذا الجهاز. بنحوّلك للقائمة...</div>}
+      <button disabled={created} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-violet-500 to-indigo-500 px-5 py-3.5 text-sm font-bold shadow-glow transition hover:brightness-110"><AudioLines size={17}/> إنشاء الموظف الصوتي <Sparkles size={15}/></button>
     </form>
+    <p className="mt-4 text-center text-xs text-slate-500">هذه نسخة تجريبية تحفظ إعدادات الموظف على نفس المتصفح والجهاز.</p>
   </div></main>;
 }
