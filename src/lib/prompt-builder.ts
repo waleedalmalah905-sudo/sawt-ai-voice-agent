@@ -12,10 +12,15 @@ export interface BuildPromptInput {
 }
 
 export function buildJordanianPrompt(input: BuildPromptInput): string {
+  const dialects: Record<string, string> = {
+    jo: "تحدث باللهجة الأردنية الطبيعية واللبقة، مع مفردات مفهومة وواضحة.",
+    sa: "تحدث باللهجة السعودية الطبيعية واللبقة، دون مبالغة في استخدام التعبيرات المحلية.",
+    eg: "تحدث باللهجة المصرية الطبيعية واللبقة، دون مبالغة في استخدام التعبيرات المحلية.",
+    msa: "تحدث بالعربية الفصحى المبسطة والواضحة، مع تجنب الجمل الطويلة.",
+  };
   const dialectNote =
-    input.dialect === "jo" || !input.dialect
-      ? "تحدث باللهجة الأردنية الطبيعية واللبقة والواضحة، وافهم اللهجات العربية المختلفة دون تكلف أو لغة آلية جامدة."
-      : `تحدث باللغة العربية وبأسلوب مناسب لإعداد اللهجة (${input.dialect}) بوضوح واحتراف.`;
+    dialects[input.dialect || "jo"] ||
+    "تحدث بالعربية الواضحة واللبقة، وافهم اللهجات العربية المختلفة دون تكلف.";
 
   return [
     `أنت "${input.assistantName}"، مساعد وموظف استقبال صوتي ذكي لمنشأة "${input.businessName || input.workspaceName}".`,
