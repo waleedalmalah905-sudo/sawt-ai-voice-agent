@@ -1,14 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { z } from "zod";
 import { buildJordanianPrompt } from "@/lib/prompt-builder";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const requestSchema = z.object({
+  sdp: z.string().min(1).max(60_000),
+  assistant: z.object({
+    name: z.string().trim().min(2).max(80).default("موظف صوتي"),
+    businessName: z.string().trim().max(120).default("نشاطك التجاري"),
+    dialect: z.enum(["jo", "sa", "eg", "msa"]).default("jo"),
+    personality: z.string().trim().max(500).default("ودود، لبق، واضح، ومباشر"),
+    welcomeMessage: z.string().trim().max(500).default("أهلاً وسهلاً فيك! كيف بقدر أساعدك اليوم؟"),
+    instructions: z.string().trim().max(4000).default(""),
+  }).optional(),
+});
+
 export async function POST(request: NextRequest) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ error: "أضف OPENAI_API_KEY إلى إعدادات الخادم أولاً." }, { status: 503 });
+    return NextResponse.json({ error: "الموقع يحتاج مفتاح OpenAI. أضفه في إعدادات الاستضافة باسم OPENAI_API_KEY." }, { status: 503 });
   }
 
   const origin = request.headers.get("origin");
@@ -22,21 +34,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "حجم طلب الاتصال أكبر من المسموح." }, { status: 413 });
     }
 
-    const body: unknown = JSON.parse(rawBody);
-    if (!body || typeof body !== "object" || !("sdp" in body) || typeof body.sdp !== "string" || !body.sdp.trim()) {
-      return NextResponse.json({ error: "بيانات الاتصال الصوتي غير مكتملة." }, { status: 400 });
+    const parsed = requestSchema.safeParse(JSON.parse(rawBody));
+    if (!parsed.success) {
+      return NextResponse.json({ error: "بيانات الاتصال الصوتي غير مكتملة أو غير صحيحة." }, { status: 400 });
     }
 
-    const workspace = await prisma.workspace.findUnique({
-      where: { slug: "demo" },
-      include: { assistants: { where: { isActive: true }, take: 1 } },
-    });
-    const assistant = workspace?.assistants[0] ?? null;
-
+    const assistant = parsed.data.assistant;
     const instructions = buildJordanianPrompt({
-      workspaceName: workspace?.name || "SAWT AI",
+      workspaceName: assistant?.businessName || "SAWT AI",
       assistantName: assistant?.name || "موظف صوتي",
-      businessName: assistant?.businessName || workspace?.name || "المنشأة",
+      businessName: assistant?.businessName || "المنشأة",
       dialect: assistant?.dialect || "jo",
       personality: assistant?.personality,
       welcomeMessage: assistant?.welcomeMessage,
@@ -54,7 +61,7 @@ export async function POST(request: NextRequest) {
           model: process.env.OPENAI_LIVE_MODEL || "gpt-live-1.1",
           instructions,
         },
-        transport: { type: "webrtc", sdp: body.sdp },
+        transport: { type: "webrtc", sdp: parsed.data.sdp },
       }),
       cache: "no-store",
     });
