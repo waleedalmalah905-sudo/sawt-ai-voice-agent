@@ -12,8 +12,8 @@ const metrics = [
 ];
 
 const navigation = [
-  { label: "لوحة التحكم", icon: LayoutDashboard, active: true },
-  { label: "الموظفون الصوتيون", icon: Bot },
+  { label: "لوحة التحكم", icon: LayoutDashboard, active: true, href: "/" },
+  { label: "الموظفون الصوتيون", icon: Bot, href: "/assistants" },
   { label: "المكالمات", icon: Headphones },
   { label: "المواعيد", icon: CalendarDays },
   { label: "العملاء", icon: Users },
@@ -31,15 +31,19 @@ export default function Home() {
             <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 to-indigo-600 shadow-glow"><AudioLines size={23} /></div>
             <div><div className="text-xl font-black tracking-wide">SAWT<span className="text-violet-300">.</span></div><div className="text-[10px] tracking-[.24em] text-slate-500">VOICE INTELLIGENCE</div></div>
           </div>
-          <a href="/call" className="mb-4 block rounded-xl bg-emerald-500 px-3 py-2 text-center text-xs font-bold text-zinc-950">
-  مكالمة صوتية
-</a>
+          <div className="mb-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-2 text-center text-xs font-semibold text-emerald-200">
+  منصة صوتية قيد التجهيز
+</div>
           <p className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-slate-600">القائمة الرئيسية</p>
           <nav className="space-y-1">
-            {navigation.map(({ label, icon: Icon, active }) => (
-              <a key={label} href="#" className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${active ? "bg-violet-500/15 text-white ring-1 ring-violet-400/20" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}>
+            {navigation.map(({ label, icon: Icon, active, href }) => href ? (
+              <a key={label} href={href} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${active ? "bg-violet-500/15 text-white ring-1 ring-violet-400/20" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}>
                 <Icon size={18} /><span>{label}</span>{active && <span className="mr-auto h-1.5 w-1.5 rounded-full bg-violet-300" />}
               </a>
+            ) : (
+              <div key={label} aria-disabled="true" className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600">
+                <Icon size={18} /><span>{label}</span><span className="mr-auto text-[9px]">قريباً</span>
+              </div>
             ))}
           </nav>
           <p className="mb-3 mt-9 px-3 text-[10px] font-bold tracking-[.2em] text-slate-600">الإعدادات</p>
