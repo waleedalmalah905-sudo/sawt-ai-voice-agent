@@ -49,9 +49,12 @@ export async function POST(request: NextRequest) {
     }
 
     const workspace = await getWorkspace();
-    const assistant = await prisma.assistant.create({
+    const assistant = await prisma.$transaction(async (tx) => {
+      await tx.assistant.updateMany({ where: { workspaceId: workspace.id }, data: { isActive: false } });
+      return tx.assistant.create({
       data: {
         workspaceId: workspace.id,
+        isActive: true,
         name: parsed.data.name,
         businessName: parsed.data.businessName,
         language: "ar",
@@ -63,6 +66,7 @@ export async function POST(request: NextRequest) {
         ].filter(Boolean).join("\n\n"),
       },
       select: { id: true, name: true, businessName: true, dialect: true, isActive: true, createdAt: true },
+      });
     });
     return NextResponse.json({ assistant }, { status: 201 });
   } catch (error) {
