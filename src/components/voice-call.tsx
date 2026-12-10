@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { AudioLines, LoaderCircle, Mic, MicOff, Phone, PhoneOff, ShieldCheck, Waves } from "lucide-react";
 
 type CallStatus = "idle" | "connecting" | "connected" | "ending" | "ended" | "error";
+type DemoAssistant = { name: string; businessName: string; dialect: "jo" | "sa" | "eg" | "msa"; personality: string; welcomeMessage: string; instructions: string };
+const defaultAssistant: DemoAssistant = { name: "موظف صوتي", businessName: "نشاطك التجاري", dialect: "jo", personality: "ودود، لبق، واضح، ومباشر", welcomeMessage: "أهلاً وسهلاً فيك! كيف بقدر أساعدك اليوم؟", instructions: "" };
 
 export function VoiceCall() {
   const [status, setStatus] = useState<CallStatus>("idle");
@@ -107,7 +109,7 @@ export function VoiceCall() {
       const response = await fetch("/api/live/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sdp }),
+        body: JSON.stringify({ sdp, assistant: (() => { try { const saved = localStorage.getItem("sawt-demo-assistant"); return saved ? { ...defaultAssistant, ...JSON.parse(saved) } : defaultAssistant; } catch { return defaultAssistant; } })() }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "تعذر بدء المكالمة.");
