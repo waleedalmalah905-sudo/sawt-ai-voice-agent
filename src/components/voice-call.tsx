@@ -15,10 +15,12 @@ export function VoiceCall() {
   const microphoneRef = useRef<MediaStream | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const endingRef = useRef(false);
 
   function cleanup() {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = null;
+    endingRef.current = false;
     microphoneRef.current?.getTracks().forEach((track) => track.stop());
     microphoneRef.current = null;
     channelRef.current?.close();
@@ -73,7 +75,7 @@ export function VoiceCall() {
       });
 
       channel.addEventListener("close", () => {
-        if (status === "ending") return;
+        if (endingRef.current) return;
         if (peerRef.current) {
           cleanup();
           setStatus("ended");
@@ -123,6 +125,7 @@ export function VoiceCall() {
   function endCall() {
     const channel = channelRef.current;
     if (channel?.readyState === "open") {
+      endingRef.current = true;
       setStatus("ending");
       setMessage("جاري إنهاء المكالمة...");
       channel.send(JSON.stringify({ type: "session.close" }));
