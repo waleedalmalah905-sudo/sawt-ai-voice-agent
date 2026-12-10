@@ -59,11 +59,9 @@ export async function POST(request: NextRequest) {
         businessName: parsed.data.businessName,
         language: "ar",
         dialect: parsed.data.dialect,
-        instructions: [
-          "الشخصية: " + parsed.data.personality,
-          "رسالة الترحيب: " + parsed.data.welcomeMessage,
-          parsed.data.instructions,
-        ].filter(Boolean).join("\n\n"),
+        personality: parsed.data.personality,
+        welcomeMessage: parsed.data.welcomeMessage,
+        instructions: parsed.data.instructions,
       },
       select: { id: true, name: true, businessName: true, dialect: true, isActive: true, createdAt: true },
       });
