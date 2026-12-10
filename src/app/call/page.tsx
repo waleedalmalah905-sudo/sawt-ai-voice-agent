@@ -7,9 +7,9 @@ export default function CallPage() {
     <div className="pointer-events-none absolute -top-48 left-1/3 h-[34rem] w-[34rem] rounded-full bg-violet-600/10 blur-[130px]"/>
     <div className="relative z-10 w-full max-w-5xl">
       <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"><ArrowRight size={16}/> لوحة التحكم</Link>
-      <div className="mb-9 mt-10 text-center"><div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 to-indigo-600"><AudioLines size={24}/></div><p className="text-xs font-bold tracking-[.25em] text-violet-300">SAWT AI · LIVE</p><h1 className="mt-3 text-3xl font-black md:text-4xl">جرّب صوت بنفسك</h1><p className="mt-3 text-sm text-slate-400">محادثة صوتية مباشرة مع الموظف النشط في مساحة العمل التجريبية.</p></div>
+      <div className="mb-9 mt-10 text-center"><div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 to-indigo-600"><AudioLines size={24}/></div><p className="text-xs font-bold tracking-[.25em] text-violet-300">SAWT AI · LIVE</p><h1 className="mt-3 text-3xl font-black md:text-4xl">جرّب صوت بنفسك</h1><p className="mt-3 text-sm text-slate-400">محادثة صوتية مباشرة مع الموظف الذي جهزته على هذا الجهاز.</p></div>
       <VoiceCall/>
-      <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-6 text-slate-600">يتطلب الاتصال إعداد OPENAI_API_KEY وقاعدة بيانات متصلة، بالإضافة إلى السماح باستخدام الميكروفون. استخدم HTTPS عند النشر.</p>
+      <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-6 text-slate-600">يتطلب الاتصال مفتاح OPENAI_API_KEY على الخادم، بالإضافة إلى السماح باستخدام الميكروفون. إعدادات الموظف محفوظة محلياً في متصفحك.</p>
     </div>
   </main>;
 }
